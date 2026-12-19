@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">PulseTrack</string>
+    <string name="tagline">Live BLE Heart Rate &amp; Route Telemetry</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="tab_feed">Feed</string>
+    <string name="tab_record">Record</string>
+    <string name="tab_devices">Wearables</string>
+    <string name="tab_sync">Sync Hub</string>
+    <string name="start_workout">Start Activity</string>
+    <string name="pause_workout">Pause</string>
+    <string name="resume_workout">Resume</string>
+    <string name="finish_workout">Finish &amp; Save</string>
+    <string name="discard_workout">Discard</string>
+    <string name="scan_wearables">Scan Nearby Wearables</string>
+    <string name="stop_scan">Stop Scan</string>
+    <string name="connect_strava">Connect Strava</string>
+    <string name="disconnect_strava">Disconnect</string>
+    <string name="sync_to_strava">Sync to Strava</string>
+    <string name="export_tcx">Export TCX (HR + GPS)</string>
+    <string name="export_gpx">Export GPX Route</string>
+</resources>

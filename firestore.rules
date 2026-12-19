@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.restingHr is int && data.restingHr >= 30 && data.restingHr <= 120 &&
+             data.maxHr is int && data.maxHr >= 100 && data.maxHr <= 230 &&
+             data.preferredUnit in ['km', 'mi'] &&
+             data.stravaConnected is bool &&
+             (!('stravaAthleteName' in data) || (data.stravaAthleteName is string && data.stravaAthleteName.size() <= 80)) &&
+             (!('stravaAthleteId' in data) || (data.stravaAthleteId is int && data.stravaAthleteId >= 0)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWorkoutRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.activityType in ['RUN', 'RIDE', 'WALK', 'HIIT'] &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 864000 &&
+             data.distanceMeters is number && data.distanceMeters >= 0 && data.distanceMeters <= 1000000 &&
+             data.calories is int && data.calories >= 0 && data.calories <= 50000 &&
+             data.avgHeartRate is int && data.avgHeartRate >= 0 && data.avgHeartRate <= 250 &&
+             data.maxHeartRate is int && data.maxHeartRate >= 0 && data.maxHeartRate <= 250 &&
+             data.minHeartRate is int && data.minHeartRate >= 0 && data.minHeartRate <= 250 &&
+             data.elevationGainMeters is number && data.elevationGainMeters >= 0 && data.elevationGainMeters <= 50000 &&
+             (!('deviceName' in data) || (data.deviceName is string && data.deviceName.size() <= 80)) &&
+             (!('deviceBrand' in data) || (data.deviceBrand is string && data.deviceBrand.size() <= 32)) &&
+             data.hrSamples is list && data.hrSamples.size() <= 600 && (data.hrSamples.size() == 0 || data.hrSamples[0] is int) &&
+             data.routePoints is list && data.routePoints.size() <= 500 && (data.routePoints.size() == 0 || data.routePoints[0] is map) &&
+             (!('stravaActivityId' in data) || (data.stravaActivityId is int && data.stravaActivityId >= 0)) &&
+             data.syncedPlatforms is list && data.syncedPlatforms.size() <= 10 && (data.syncedPlatforms.size() == 0 || data.syncedPlatforms[0] is string) &&
+             data.startedAtMillis is int && data.startedAtMillis > 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPairedWearable(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.macAddress is string && data.macAddress.size() >= 1 && data.macAddress.size() <= 32 &&
+             data.brand in ['GOBOULT', 'BOAT', 'BLE_HRM', 'OTHER'] &&
+             data.batteryLevel is int && data.batteryLevel >= -1 && data.batteryLevel <= 100 &&
+             data.lastBpm is int && data.lastBpm >= 0 && data.lastBpm <= 250 &&
+             data.autoConnect is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'restingHr', 'maxHr', 'preferredUnit', 'stravaConnected', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'restingHr', 'maxHr', 'preferredUnit', 'stravaConnected', 'stravaAthleteName', 'stravaAthleteId', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'restingHr', 'maxHr', 'preferredUnit', 'stravaConnected', 'stravaAthleteName', 'stravaAthleteId', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /workouts/{workoutId} {
+        allow get: if isOwner(userId) && isValidId(workoutId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(workoutId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'activityType', 'durationSeconds', 'distanceMeters', 'calories', 'avgHeartRate', 'maxHeartRate', 'minHeartRate', 'elevationGainMeters', 'hrSamples', 'routePoints', 'syncedPlatforms', 'startedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'activityType', 'durationSeconds', 'distanceMeters', 'calories', 'avgHeartRate', 'maxHeartRate', 'minHeartRate', 'elevationGainMeters', 'deviceName', 'deviceBrand', 'hrSamples', 'routePoints', 'stravaActivityId', 'syncedPlatforms', 'startedAtMillis', 'createdAt', 'updatedAt']) &&
+                         isValidWorkoutRecord(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(workoutId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().startedAtMillis == existing().startedAtMillis &&
+                         isValidWorkoutRecord(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'activityType', 'stravaActivityId', 'syncedPlatforms', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(workoutId);
+      }
+
+      match /devices/{deviceId} {
+        allow get: if isOwner(userId) && isValidId(deviceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'macAddress', 'brand', 'batteryLevel', 'lastBpm', 'autoConnect', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'macAddress', 'brand', 'batteryLevel', 'lastBpm', 'autoConnect', 'createdAt', 'updatedAt']) &&
+                         isValidPairedWearable(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().macAddress == existing().macAddress &&
+                         isValidPairedWearable(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'brand', 'batteryLevel', 'lastBpm', 'autoConnect', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(deviceId);
+      }
+    }
+  }
+}

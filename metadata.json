@@ -1,0 +1,6 @@
+{
+  "name": "PulseTrack",
+  "description": "Strava-style activity tracker with live Bluetooth heart rate monitoring for GoBoult, boAt, and BLE wearables plus Strava, Adidas Running, GoBoult Fit, and boAt Crest sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

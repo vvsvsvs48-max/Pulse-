@@ -1,0 +1,239 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Athlete profile, heart rate zone thresholds, and Strava sync status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Athlete display name"
+        },
+        "restingHr": {
+          "type": "integer",
+          "description": "Resting heart rate in BPM"
+        },
+        "maxHr": {
+          "type": "integer",
+          "description": "Maximum heart rate in BPM for zone calculations"
+        },
+        "preferredUnit": {
+          "type": "string",
+          "enum": ["km", "mi"],
+          "description": "Distance unit preference"
+        },
+        "stravaConnected": {
+          "type": "boolean",
+          "description": "Whether Strava OAuth is connected"
+        },
+        "stravaAthleteName": {
+          "type": "string",
+          "description": "Optional connected Strava athlete name"
+        },
+        "stravaAthleteId": {
+          "type": "integer",
+          "description": "Optional connected Strava athlete ID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "restingHr",
+        "maxHr",
+        "preferredUnit",
+        "stravaConnected",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutRecord": {
+      "title": "WorkoutRecord",
+      "description": "Recorded workout session with GPS route, live Bluetooth heart rate samples, and platform sync status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Workout title"
+        },
+        "activityType": {
+          "type": "string",
+          "enum": ["RUN", "RIDE", "WALK", "HIIT"],
+          "description": "Workout sport category"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Total elapsed workout duration in seconds"
+        },
+        "distanceMeters": {
+          "type": "number",
+          "description": "Total distance in meters"
+        },
+        "calories": {
+          "type": "integer",
+          "description": "Estimated calories burned"
+        },
+        "avgHeartRate": {
+          "type": "integer",
+          "description": "Average BPM during workout"
+        },
+        "maxHeartRate": {
+          "type": "integer",
+          "description": "Peak BPM during workout"
+        },
+        "minHeartRate": {
+          "type": "integer",
+          "description": "Minimum BPM during workout"
+        },
+        "elevationGainMeters": {
+          "type": "number",
+          "description": "Cumulative elevation gain in meters"
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Optional BLE wearable name"
+        },
+        "deviceBrand": {
+          "type": "string",
+          "description": "Optional wearable brand identifier (GOBOULT, BOAT, BLE_HRM, PHONE)"
+        },
+        "hrSamples": {
+          "type": "array",
+          "description": "Downsampled heart rate BPM timeline samples"
+        },
+        "routePoints": {
+          "type": "array",
+          "description": "Downsampled GPS route trackpoints with lat, lng, ele, sec"
+        },
+        "stravaActivityId": {
+          "type": "integer",
+          "description": "Optional Strava uploaded activity ID"
+        },
+        "syncedPlatforms": {
+          "type": "array",
+          "description": "List of platforms this workout was synced/exported to"
+        },
+        "startedAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when workout started"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "activityType",
+        "durationSeconds",
+        "distanceMeters",
+        "calories",
+        "avgHeartRate",
+        "maxHeartRate",
+        "minHeartRate",
+        "elevationGainMeters",
+        "hrSamples",
+        "routePoints",
+        "syncedPlatforms",
+        "startedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PairedWearable": {
+      "title": "PairedWearable",
+      "description": "Saved Bluetooth LE heart rate wearable (GoBoult, boAt, or BLE HRM).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Bluetooth advertised device name"
+        },
+        "macAddress": {
+          "type": "string",
+          "description": "Bluetooth device MAC address or identifier"
+        },
+        "brand": {
+          "type": "string",
+          "enum": ["GOBOULT", "BOAT", "BLE_HRM", "OTHER"],
+          "description": "Wearable ecosystem brand"
+        },
+        "batteryLevel": {
+          "type": "integer",
+          "description": "Last known battery level (-1 if unavailable)"
+        },
+        "lastBpm": {
+          "type": "integer",
+          "description": "Last recorded BPM reading"
+        },
+        "autoConnect": {
+          "type": "boolean",
+          "description": "Whether to auto-reconnect on workout start"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "macAddress",
+        "brand",
+        "batteryLevel",
+        "lastBpm",
+        "autoConnect",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User athlete profile and HR zone settings"
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutRecord" },
+      "description": "User recorded workouts with GPS route and BLE heart rate series"
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/PairedWearable" },
+      "description": "User saved GoBoult, boAt, and BLE heart rate wearables"
+    }
+  }
+}
